@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum FeeStatus {
+  UNPAID
+  PARTIAL
+  PAID
+}
+
+enum PaymentMethod {
+  CASH
+  BANK
+  JAZZCASH
+  EASYPAISA
+}
+
+model fee_accounts {
+  id            String        @id @default(uuid())
+  student_id    String
+  student_name  String
+  course_name   String
+  total_fee     Int
+  discount      Int           @default(0)
+  net_fee       Int
+  paid          Int           @default(0)
+  balance       Int
+  status        FeeStatus     @default(UNPAID)
+  created_at    DateTime      @default(now())
+  updated_at    DateTime      @updatedAt
+  payments      fee_payments[]
+}
+
+model fee_payments {
+  id              String        @id @default(uuid())
+  receipt_no      String        @unique
+  fee_account_id  String
+  amount          Int
+  method          PaymentMethod
+  reference_no    String?
+  paid_at         DateTime      @default(now())
+  fee_account     fee_accounts  @relation(fields: [fee_account_id], references: [id], onDelete: Cascade)
+}
